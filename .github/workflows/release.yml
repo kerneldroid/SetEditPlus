@@ -1,0 +1,176 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish to GitHub Releases when running on a v* tag
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build signed APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Install Android SDK
+        run: sdkmanager "platforms;android-37.0" "build-tools;36.0.0" "build-tools;37.0.0"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Run unit tests
+        run: ./gradlew :app:testDebugUnitTest --stacktrace
+
+      - name: Build signed release APK
+        env:
+          KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          : "${KEYSTORE_BASE64:?Missing RELEASE_KEYSTORE_BASE64}"
+          : "${RELEASE_STORE_PASSWORD:?Missing RELEASE_STORE_PASSWORD}"
+          : "${RELEASE_KEY_ALIAS:?Missing RELEASE_KEY_ALIAS}"
+          : "${RELEASE_KEY_PASSWORD:?Missing RELEASE_KEY_PASSWORD}"
+
+          RELEASE_STORE_FILE=$(mktemp "$RUNNER_TEMP/seteditplus-keystore.XXXXXX")
+          trap 'rm -f -- "$RELEASE_STORE_FILE"' EXIT
+          export RELEASE_STORE_FILE
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RELEASE_STORE_FILE"
+          unset KEYSTORE_BASE64
+          ./gradlew --no-daemon :app:assembleRelease --stacktrace
+
+      - name: Verify release signature
+        run: |
+          set -euo pipefail
+          certs=$("$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --print-certs \
+            app/build/outputs/apk/release/app-release.apk)
+          expected=4ed9db9127fe3b0b6463e2da590465bf88702b8abffde700315600e97faebc68
+          fingerprint=$(awk -F': ' '/certificate SHA-256 digest/ {print $2}' <<< "$certs")
+          if [[ "$fingerprint" != "$expected" ]]; then
+            echo "::error::APK signer does not match the SetEditPlus release certificate."
+            exit 1
+          fi
+
+      - name: Stage APK
+        run: |
+          mkdir -p dist
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            version=${GITHUB_REF_NAME#v}
+            version=${version//\//-}
+          else
+            version=${GITHUB_SHA:0:12}
+          fi
+          cp app/build/outputs/apk/release/app-release.apk "dist/setedit-${version}_release.apk"
+
+      - name: Upload signed APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: seteditplus-signed-apk
+          path: dist/*.apk
+          if-no-files-found: error
+          overwrite: true
+
+  attest:
+    name: Generate verification files
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - name: Download signed APK
+        uses: actions/download-artifact@v8
+        with:
+          name: seteditplus-signed-apk
+          path: dist
+
+      - name: Attest APK build provenance
+        id: provenance
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4
+        with:
+          subject-path: dist/*.apk
+
+      - name: Stage provenance and checksums
+        working-directory: dist
+        env:
+          BUNDLE_PATH: ${{ steps.provenance.outputs.bundle-path }}
+        run: |
+          set -euo pipefail
+          cp -- "$BUNDLE_PATH" seteditplus-provenance.sigstore.json
+          sha256sum -- *.apk > SHA256SUMS
+
+      - name: Upload release files
+        uses: actions/upload-artifact@v7
+        with:
+          name: seteditplus-release
+          path: |
+            dist/*.apk
+            dist/seteditplus-provenance.sigstore.json
+            dist/SHA256SUMS
+          if-no-files-found: error
+          overwrite: true
+
+  publish:
+    name: Publish GitHub release
+    needs: attest
+    if: >-
+      github.ref_type == 'tag' && startsWith(github.ref_name, 'v') &&
+      ((github.event_name == 'push' && vars.AUTO_PUBLISH_RELEASES != 'false') ||
+      (github.event_name == 'workflow_dispatch' && inputs.publish))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Download release files
+        uses: actions/download-artifact@v8
+        with:
+          name: seteditplus-release
+          path: dist
+
+      - name: Publish verified assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="$GITHUB_REF_NAME"
+          assets=(dist/*.apk dist/seteditplus-provenance.sigstore.json dist/SHA256SUMS)
+          (cd dist && sha256sum --check --strict SHA256SUMS)
+
+          if is_draft=$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft); then
+            if [[ "$is_draft" != true ]]; then
+              echo "::error::Release $tag is already published. Use a new tag for new assets."
+              exit 1
+            fi
+          else
+            gh release create "$tag" --repo "$GITHUB_REPOSITORY" --verify-tag \
+              --draft --generate-notes --title "SetEditPlus ${tag#v}"
+          fi
+          gh release upload "$tag" "${assets[@]}" --repo "$GITHUB_REPOSITORY" --clobber
+          gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --draft=false

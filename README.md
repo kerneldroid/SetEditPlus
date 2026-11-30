@@ -31,6 +31,8 @@ cd SetEditPlus
 
 The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
 
+See [Release verification](docs/releases.md) for APK checksums and build provenance.
+
 ## License
 
 [MIT](LICENSE)

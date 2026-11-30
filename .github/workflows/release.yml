@@ -74,7 +74,7 @@ jobs:
           certs=$("$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --print-certs \
             app/build/outputs/apk/release/app-release.apk)
           expected=4ed9db9127fe3b0b6463e2da590465bf88702b8abffde700315600e97faebc68
-          fingerprint=$(awk -F': ' '/certificate SHA-256 digest/ {print $2}' <<< "$certs")
+          fingerprint=$(awk -F': ' '/certificate SHA-256 digest: / {print $NF}' <<< "$certs" | sort -u)
           if [[ "$fingerprint" != "$expected" ]]; then
             echo "::error::APK signer does not match the SetEditPlus release certificate."
             exit 1

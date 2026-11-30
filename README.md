@@ -33,6 +33,11 @@ The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
 
 See [Release verification](docs/releases.md) for APK checksums and build provenance.
 
+## Contributing
+
+- Use [Issues](https://github.com/kerneldroid/SetEditPlus/issues/new/choose) to report a reproducible bug or suggest a focused improvement.
+- For [pull requests](https://github.com/kerneldroid/SetEditPlus/pulls), keep the change focused and describe how you verified it. See the [PR checklist](.github/PULL_REQUEST_TEMPLATE.md).
+
 ## License
 
 [MIT](LICENSE)

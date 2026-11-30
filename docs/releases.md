@@ -30,7 +30,7 @@ You can also inspect the Android signature with `apksigner verify --print-certs`
 
 ## Control publication
 
-- Pushing a `v*` tag builds, attests, and publishes the release by default.
+- Pushing a `v*` tag builds, attests, and publishes the release by default. An annotated tag supplies the release description. A lightweight tag uses GitHub-generated notes.
 - To disable publication on tag pushes, set the repository Actions variable `AUTO_PUBLISH_RELEASES` to `false` in **Settings → Secrets and variables → Actions → Variables**. The signed APK and verification files remain available in the `seteditplus-release` workflow artifact.
 - To build manually, select **Actions → Release → Run workflow**. The **publish** input is off by default. To publish an existing tag explicitly, run `gh workflow run release.yml --repo kerneldroid/SetEditPlus --ref vX.Y.Z -f publish=true` with the actual tag. This works even when publication on tag pushes is disabled.
 - The workflow uploads the files to a draft before publishing it. A rerun can finish an existing draft. A published release requires a new tag for a new build.

@@ -174,8 +174,13 @@ jobs:
               exit 1
             fi
           else
+            tag_type=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" --jq '.object.type')
+            notes_flag=--generate-notes
+            if [[ "$tag_type" == tag ]]; then
+              notes_flag=--notes-from-tag
+            fi
             gh release create "$tag" --repo "$GITHUB_REPOSITORY" --verify-tag \
-              --draft --generate-notes --title "SetEditPlus ${tag#v}"
+              --draft "$notes_flag" --title "SetEditPlus ${tag#v}"
           fi
           gh release upload "$tag" "${assets[@]}" --repo "$GITHUB_REPOSITORY" --clobber
           gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --draft=false

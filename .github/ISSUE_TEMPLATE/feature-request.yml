@@ -1,0 +1,38 @@
+name: Feature request
+description: Propose one improvement to the SetEditPlus settings editor.
+title: "[Feature] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Propose one change per issue. Requests without a concrete use case or outside Android settings editing may be closed. An open request is not a commitment to implement it.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: Describe the task you are trying to complete and where the current app falls short.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+      description: Describe what the user would do and what should happen. Include the affected table or access method if relevant.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Current workaround
+      description: Describe what you do today, if there is a workaround.
+
+  - type: checkboxes
+    id: confirmation
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched for duplicates and checked the current release for this behavior.
+          required: true

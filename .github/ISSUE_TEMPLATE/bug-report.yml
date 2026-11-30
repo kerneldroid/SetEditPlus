@@ -1,0 +1,76 @@
+name: Bug report
+description: Report one reproducible defect in SetEditPlus.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use one issue per bug. Duplicate reports, support requests, and reports without enough detail to reproduce the problem may be closed.
+
+        Vulnerability reports are outside this tracker. Read the [security policy](https://github.com/kerneldroid/SetEditPlus/security/policy). Remove private settings values and other identifying information before attaching logs or snapshots.
+
+  - type: input
+    id: app-version
+    attributes:
+      label: SetEditPlus version
+      description: Give the release version or the exact commit for a source build.
+    validations:
+      required: true
+
+  - type: input
+    id: device
+    attributes:
+      label: Device and Android version
+      description: Include the device model and Android version. Include the ROM and build if relevant.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: access-mode
+    attributes:
+      label: Access method
+      options:
+        - Shizuku
+        - Nightzuku (Shizuku mode)
+        - Root
+        - Fails before access selection
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Give numbered steps. For settings operations, identify the table and key if they can be shared safely.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: Describe the result you expected.
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: Describe what happened, how often it happens, and the exact error message if one appeared.
+    validations:
+      required: true
+
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Supporting evidence
+      description: Attach a redacted log excerpt or screenshot if it helps explain the failure.
+
+  - type: checkboxes
+    id: confirmation
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched for duplicates and removed sensitive information from this report.
+          required: true

@@ -18,6 +18,7 @@
     <string name="no_settings">No settings in this view</string>
     <string name="empty_value">(empty)</string>
     <string name="cd_edit">Edit</string>
+    <string name="cd_restore">Restore</string>
     <string name="cd_delete">Delete</string>
     <string name="cd_close_search">Close search</string>
     <string name="cd_search">Search</string>
@@ -28,7 +29,6 @@
     <!-- Sheets -->
     <string name="title_edit">Edit Setting</string>
     <string name="title_add">Add Setting</string>
-    <string name="label_table">Target Table</string>
     <string name="label_key">Key</string>
     <string name="label_value">Value</string>
     <string name="btn_save">Save Changes</string>
@@ -75,4 +75,28 @@
     <string name="filter_favorites">Favorites</string>
     <string name="filter_modified">Modified</string>
     <string name="btn_restore_all">Restore All</string>
+    <string name="filter_favorites_count">Favorites (%1$d)</string>
+    <string name="setting_detected_type">Type: %1$s</string>
+    <string name="cd_back">Back</string>
+
+    <string name="snapshot_tab_export">Export</string>
+    <string name="snapshot_tab_import">Import</string>
+    <string name="snapshot_json_title">JSON snapshot</string>
+    <string name="snapshot_summary">Settings: %1$d · Favorites: %2$d</string>
+    <string name="snapshot_script_title">Shell script</string>
+    <string name="snapshot_script_description">Android shell commands for changes tracked in Modified.</string>
+    <string name="snapshot_save_json">Save JSON</string>
+    <string name="snapshot_copy_json">Copy JSON</string>
+    <string name="snapshot_save_script">Save .sh</string>
+    <string name="snapshot_copy_script">Copy .sh</string>
+    <string name="snapshot_load_json">Open JSON file</string>
+    <string name="snapshot_paste_json">Or paste JSON</string>
+    <string name="snapshot_invalid_json">Invalid snapshot JSON</string>
+    <string name="snapshot_empty">This snapshot has no settings or favorites.</string>
+    <string name="snapshot_apply">Apply snapshot</string>
+    <string name="snapshot_applying">Applying snapshot…</string>
+    <string name="snapshot_file_saved">File saved</string>
+    <string name="snapshot_file_save_failed">Could not save file</string>
+    <string name="snapshot_file_read_failed">Could not open file</string>
+    <string name="snapshot_copied">Copied to clipboard</string>
 </resources>

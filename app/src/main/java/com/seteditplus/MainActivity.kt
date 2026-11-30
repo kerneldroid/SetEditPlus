@@ -20,10 +20,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
 import com.seteditplus.data.ThemeMode
 import com.seteditplus.ui.screens.MainScreen
 import com.seteditplus.ui.screens.PermissionScreen
 import com.seteditplus.ui.screens.SettingsDialog
+import com.seteditplus.ui.screens.SnapshotsScreen
 import com.seteditplus.ui.theme.SetEditPlusTheme
 import com.seteditplus.viewmodel.SettingsViewModel
 
@@ -91,10 +95,24 @@ class MainActivity : ComponentActivity() {
                     label = "screenTransition"
                 ) { granted ->
                     if (granted) {
-                        MainScreen(
-                            viewModel = viewModel,
-                            onNavigateToSettings = { showSettings = true }
-                        )
+                        val navController = rememberNavController()
+                        NavHost(navController, startDestination = "editor") {
+                            composable("editor") {
+                                MainScreen(
+                                    viewModel = viewModel,
+                                    onNavigateToSettings = { showSettings = true },
+                                    onNavigateToSnapshots = {
+                                        navController.navigate("snapshots") { launchSingleTop = true }
+                                    }
+                                )
+                            }
+                            composable("snapshots") {
+                                SnapshotsScreen(
+                                    viewModel = viewModel,
+                                    onNavigateBack = { navController.popBackStack() }
+                                )
+                            }
+                        }
                     } else {
                         PermissionScreen(
                             viewModel = viewModel,

@@ -16,7 +16,7 @@ SetEditPlus is an Android app for viewing and editing entries in the `System`, `
 
 - Add, edit, or delete entries. Pin frequently used entries and filter by favorites or changes.
 - Inspect detected value types and use presets for supported settings, such as animation scales and screen timeouts.
-- Review recorded changes and restore original values. Export or import JSON snapshots and preview the number of entries before applying an import.
+- Review recorded changes and restore original values. Double-tap the **SetEdit+** title to open **Snapshots & Tools** for JSON import, JSON export, and shell script export.
 - Export recorded changes as a shell script or use **Autostart** to reapply them after boot when the selected access method is available.
 
 ## Build from source

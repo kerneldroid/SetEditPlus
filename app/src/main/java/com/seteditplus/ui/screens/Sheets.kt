@@ -1,9 +1,7 @@
 package com.seteditplus.ui.screens
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -32,9 +30,6 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -46,8 +41,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
@@ -91,32 +84,7 @@ fun EditSettingSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-        dragHandle = {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 12.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Box(
-                    modifier = Modifier
-                        .height(4.dp)
-                        .fillMaxWidth(0.12f)
-                ) {
-                    Canvas(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(4.dp)
-                    ) {
-                        drawRoundRect(
-                            color = Color.Gray.copy(alpha = 0.4f),
-                            cornerRadius = CornerRadius(2.dp.toPx())
-                        )
-                    }
-                }
-            }
-        }
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow
     ) {
         Column(
             modifier = Modifier
@@ -125,57 +93,24 @@ fun EditSettingSheet(
                 .padding(bottom = 32.dp, top = 8.dp)
                 .verticalScroll(rememberScrollState())
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = stringResource(R.string.title_edit),
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    inspection.categoryHint?.let { category ->
-                        BadgePill(
-                            text = category.uppercase(),
-                            containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-                            contentColor = MaterialTheme.colorScheme.onTertiaryContainer
-                        )
-                    }
-                    BadgePill(
-                        text = table.displayName.uppercase(),
-                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(6.dp))
             Text(
-                text = "Detected Type: ${inspection.valueType.label}",
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.primary
+                text = stringResource(R.string.title_edit),
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = key,
+                style = MaterialTheme.typography.bodyLarge,
+                fontFamily = FontFamily.Monospace
+            )
+            Text(
+                text = stringResource(R.string.setting_detected_type, inspection.valueType.label),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
-            Spacer(modifier = Modifier.height(14.dp))
-
-            OutlinedTextField(
-                value = key,
-                onValueChange = {},
-                label = { Text(stringResource(R.string.label_key)) },
-                modifier = Modifier.fillMaxWidth(),
-                readOnly = true,
-                shape = RoundedCornerShape(16.dp),
-                colors = OutlinedTextFieldDefaults.colors(
-                    disabledBorderColor = MaterialTheme.colorScheme.outlineVariant,
-                    disabledTextColor = MaterialTheme.colorScheme.onSurface
-                ),
-                enabled = false
-            )
-
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
             OutlinedTextField(
                 value = newValue,
@@ -389,17 +324,16 @@ fun EditSettingSheet(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddSettingSheet(
-    initialTable: SettingsTable = SettingsTable.SYSTEM,
+    table: SettingsTable,
     onDismiss: () -> Unit,
-    onAdd: (table: SettingsTable, key: String, value: String) -> Unit
+    onAdd: (key: String, value: String) -> Unit
 ) {
     val view = LocalView.current
-    var selectedTable by remember(initialTable) { mutableStateOf(initialTable) }
     var key by remember { mutableStateOf("") }
     var value by remember { mutableStateOf("") }
     val isKeyValid = key.isNotBlank() && SettingsRepository.isValidKey(key.trim())
-    val validation = remember(selectedTable, key, value) {
-        if (key.isBlank()) null else SettingAnalyzer.validate(selectedTable, key, value)
+    val validation = remember(table, key, value) {
+        if (key.isBlank()) null else SettingAnalyzer.validate(table, key.trim(), value)
     }
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
@@ -422,32 +356,6 @@ fun AddSettingSheet(
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface
             )
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            Text(
-                text = stringResource(R.string.label_table),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(bottom = 8.dp)
-            )
-
-            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                SettingsTable.entries.forEachIndexed { index, table ->
-                    SegmentedButton(
-                        selected = selectedTable == table,
-                        onClick = {
-                            HapticUtil.performClick(view)
-                            selectedTable = table
-                        },
-                        shape = SegmentedButtonDefaults.itemShape(
-                            index = index,
-                            count = SettingsTable.entries.size
-                        ),
-                        label = { Text(table.displayName) }
-                    )
-                }
-            }
 
             Spacer(modifier = Modifier.height(16.dp))
 
@@ -494,7 +402,7 @@ fun AddSettingSheet(
                 onClick = {
                     if (canSubmit) {
                         HapticUtil.performConfirm(view)
-                        onAdd(selectedTable, key.trim(), value)
+                        onAdd(key.trim(), value)
                     } else {
                         HapticUtil.performReject(view)
                     }

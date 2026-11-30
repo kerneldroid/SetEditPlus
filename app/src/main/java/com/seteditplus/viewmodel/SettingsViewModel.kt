@@ -3,6 +3,8 @@ package com.seteditplus.viewmodel
 import android.app.Application
 import android.content.pm.PackageManager
 import android.util.Log
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
@@ -48,7 +50,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     val isSafeBootGuardEnabled = mutableStateOf(preferences.isSafeBootGuardEnabled())
 
     val currentTab = mutableStateOf(ExtendedTab.SYSTEM)
-    var currentTable: SettingsTable = SettingsTable.SYSTEM
+    private var currentTable: SettingsTable = SettingsTable.SYSTEM
 
     val filterMode = mutableStateOf(FilterMode.ALL)
 
@@ -65,6 +67,11 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
      * Set of favorite composite IDs ("${table}:${key}").
      */
     val favoriteIds = mutableStateOf(preferences.getFavoriteIds())
+
+    val currentFavoriteCount by derivedStateOf {
+        val favorites = favoriteIds.value
+        _allSettings.count { it.uniqueId in favorites }
+    }
 
     val searchQuery = mutableStateOf("")
     val isSearchActive = mutableStateOf(false)
@@ -302,13 +309,9 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
 
     fun switchTab(tab: ExtendedTab) {
         currentTab.value = tab
-        if (tab != ExtendedTab.MODIFIED) {
-            currentTable = when (tab) {
-                ExtendedTab.SYSTEM -> SettingsTable.SYSTEM
-                ExtendedTab.SECURE -> SettingsTable.SECURE
-                ExtendedTab.GLOBAL -> SettingsTable.GLOBAL
-                ExtendedTab.MODIFIED -> currentTable
-            }
+        tab.table?.let { currentTable = it }
+        if (tab == ExtendedTab.MODIFIED && filterMode.value == FilterMode.MODIFIED_IN_TABLE) {
+            filterMode.value = FilterMode.ALL
         }
         loadSettings(forceRefresh = false)
     }

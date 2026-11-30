@@ -2,6 +2,7 @@ package com.seteditplus
 
 import android.os.Build
 import android.os.Bundle
+import androidx.activity.BackEventCompat
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
@@ -12,6 +13,9 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.LaunchedEffect
@@ -96,7 +100,28 @@ class MainActivity : ComponentActivity() {
                 ) { granted ->
                     if (granted) {
                         val navController = rememberNavController()
-                        NavHost(navController, startDestination = "editor") {
+                        NavHost(
+                            navController = navController,
+                            startDestination = "editor",
+                            enterTransition = {
+                                fadeIn(tween(240)) + slideInHorizontally(tween(280)) { it / 8 }
+                            },
+                            exitTransition = { fadeOut(tween(200)) },
+                            popEnterTransition = { fadeIn(tween(240)) + scaleIn(tween(280), 0.97f) },
+                            popExitTransition = {
+                                fadeOut(tween(240)) + slideOutHorizontally(tween(280)) { it / 8 }
+                            },
+                            predictivePopEnterTransition = {
+                                fadeIn(tween(300)) + scaleIn(tween(300), 0.96f)
+                            },
+                            predictivePopExitTransition = { swipeEdge ->
+                                fadeOut(tween(300)) +
+                                    scaleOut(tween(300), targetScale = 0.92f) +
+                                    slideOutHorizontally(tween(300)) { width ->
+                                        if (swipeEdge == BackEventCompat.EDGE_LEFT) width / 5 else -width / 5
+                                    }
+                            }
+                        ) {
                             composable("editor") {
                                 MainScreen(
                                     viewModel = viewModel,

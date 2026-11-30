@@ -134,16 +134,12 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         val added = preferences.toggleFavorite(table, key)
         favoriteIds.value = preferences.getFavoriteIds()
         operationMessage.value = if (added) "★ Pinned '$key' to favorites" else "Removed '$key' from favorites"
-        viewModelScope.launch {
-            applyFilter()
-        }
+        applyFilter()
     }
 
     fun setFilterMode(mode: FilterMode) {
         filterMode.value = mode
-        viewModelScope.launch {
-            applyFilter()
-        }
+        applyFilter()
     }
 
     fun inspectSetting(table: SettingsTable, key: String, currentValue: String): SettingInspection {
@@ -300,8 +296,8 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
             isRefreshing.value = true
             try {
                 loadSettingsInternal(forceRefresh = true)
-            } finally {
                 delay(250)
+            } finally {
                 isRefreshing.value = false
             }
         }
@@ -313,10 +309,21 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         if (tab == ExtendedTab.MODIFIED && filterMode.value == FilterMode.MODIFIED_IN_TABLE) {
             filterMode.value = FilterMode.ALL
         }
-        loadSettings(forceRefresh = false)
+        val cachedEntries = tab.table?.let { tableCache[it] }
+        if (cachedEntries != null) {
+            if (loadJob?.isActive == true) {
+                loadJob?.cancel()
+                isLoading.value = false
+            }
+            _allSettings.clear()
+            _allSettings.addAll(cachedEntries)
+            applyFilter()
+        } else {
+            loadSettings(forceRefresh = false)
+        }
     }
 
-    fun loadSettings(forceRefresh: Boolean = false) {
+    private fun loadSettings(forceRefresh: Boolean = false) {
         if (repository == null) return
         loadJob?.cancel()
         loadJob = viewModelScope.launch {
@@ -395,50 +402,51 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     fun onSearchQueryChanged(query: String) {
         searchQuery.value = query
         searchJob?.cancel()
+        if (query.isBlank()) {
+            applyFilter()
+            return
+        }
         searchJob = viewModelScope.launch {
             delay(120)
             applyFilter()
         }
     }
 
-    private suspend fun applyFilter() {
+    private fun applyFilter() {
         val query = searchQuery.value.trim().lowercase()
         val activeFilter = filterMode.value
         val favs = favoriteIds.value
         val modsKeys = modifiedSettingsMap.keys.toSet()
         val isModifiedTab = currentTab.value == ExtendedTab.MODIFIED
-        val snapshot = _allSettings.toList()
 
-        val result = withContext(Dispatchers.Default) {
-            snapshot.asSequence()
-                .filter { entry ->
-                    when (activeFilter) {
-                        FilterMode.ALL -> true
-                        FilterMode.FAVORITES_ONLY -> favs.contains(entry.uniqueId)
-                        FilterMode.MODIFIED_IN_TABLE -> isModifiedTab || modsKeys.contains(entry.uniqueId)
-                    }
+        val matches = _allSettings.asSequence()
+            .filter { entry ->
+                when (activeFilter) {
+                    FilterMode.ALL -> true
+                    FilterMode.FAVORITES_ONLY -> favs.contains(entry.uniqueId)
+                    FilterMode.MODIFIED_IN_TABLE -> isModifiedTab || modsKeys.contains(entry.uniqueId)
                 }
-                .filter { entry ->
-                    if (query.isEmpty()) {
-                        true
-                    } else {
-                        entry.key.lowercase().contains(query) ||
-                            entry.value.lowercase().contains(query) ||
-                            entry.table.displayName.lowercase().contains(query)
-                    }
+            }
+            .filter { entry ->
+                if (query.isEmpty()) {
+                    true
+                } else {
+                    entry.key.lowercase().contains(query) ||
+                        entry.value.lowercase().contains(query) ||
+                        entry.table.displayName.lowercase().contains(query)
                 }
-                .sortedWith(
-                    compareByDescending<SettingsEntry> { favs.contains(it.uniqueId) }
-                        .thenBy { if (isModifiedTab) it.table.ordinal else 0 }
-                        .thenBy { it.key.lowercase() }
-                )
-                .toList()
+            }
+            .toList()
+        // The individual table lists are already in key order.
+        val ordered = if (isModifiedTab) {
+            matches.sortedWith(compareBy<SettingsEntry> { it.table.ordinal }.thenBy { it.key.lowercase() })
+        } else {
+            matches
         }
-
-        withContext(Dispatchers.Main) {
-            filteredSettings.clear()
-            filteredSettings.addAll(result)
-        }
+        val (pinned, remaining) = ordered.partition { it.uniqueId in favs }
+        filteredSettings.clear()
+        filteredSettings.addAll(pinned)
+        filteredSettings.addAll(remaining)
     }
 
     fun putSetting(key: String, value: String, table: SettingsTable = currentTable) {

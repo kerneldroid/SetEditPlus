@@ -1,26 +1,36 @@
-# SetEditPlus 2.0
+<h1><img src="docs/assets/seteditplus-icon.svg" width="48" height="48" align="absmiddle" alt=""> SetEditPlus</h1>
 
-Powerful Android Settings Editor (`System`, `Secure`, `Global`) with **Shizuku** and **Root** support.
+SetEditPlus is an Android app for viewing and editing entries in the `System`, `Secure`, and `Global` settings tables. It uses Shizuku or root for access.
 
-## Highlights & Features
-- **Material 3 Expressive UI**: Clean, adaptive interface with **OLED Pure Black** mode, table/status badges (`SYSTEM` / `SECURE` / `GLOBAL`, `MODIFIED` / `NEW` / `DELETED`), and stock-vs-current value diffing.
-- **Dual Privileged Backends**: Works seamlessly with both **Root (`su`)** and **Shizuku** with strict exit-code and `stderr` verification.
-- **Single-Shell Batch Execution Engine**: Executes boot restoration, bulk rollbacks, and snapshot imports inside a single shell session instead of spawning `O(N)` processes.
-- **Smart Value Inspector & Safety Guard**:
-  - Automatically detects setting types (`Boolean 0/1`, `Boolean true/false`, `Integer`, `Decimal/Scale`, `Component/Package`, `URI`, `String`) and category tags.
-  - Provides one-tap **Quick Presets** for animation scales, display refresh rates, font scales, screen timeouts, and boolean flags.
-  - Guards against brick/SystemUI-crash values (e.g., out-of-range forced DPI or invalid animation scales) before writing.
-- **Bootloop Safe-Guard**: Automatically trips and disables Autostart if 3 rapid consecutive reboots are detected within 3 minutes.
-- **Snapshots & Shell Script Studio**:
-  - Export and import full JSON snapshots (including stock rollback values and pinned favorites) via Storage Access Framework or clipboard, with live diff preview before applying.
-  - Generate standalone POSIX `.sh` scripts (`settings put` / `settings delete`) for `adb shell` or Magisk/KernelSU boot scripts.
-- **Pinned Favorites & Instant Filtering**: Pin frequently used settings across tables and filter by `All`, `Favorites`, or `Modified`.
+[Download APK](https://github.com/kerneldroid/SetEditPlus/releases/latest) · [Shizuku setup guide](https://shizuku.rikka.app/guide/setup/)
 
-## Build Requirements
-- **JDK**: 21+
-- **Compile / Target SDK**: 37 (Android 17)
-- **Min SDK**: 26 (Android 8.0)
+## Get started
 
+1. Install the release APK on a device running Android 8.0 (API 26) or later.
+2. Open SetEditPlus and choose an access method.
+   - **Shizuku**: Start the Shizuku service, then grant SetEditPlus access when prompted.
+   - **Root**: On an already rooted device, approve the superuser request.
+3. Open a settings table and select an entry to view or edit its value.
 
-## Warning
-This is a pet project that I **maintain** very rarely (only when I need it myself). PRs and Issues are **closed**.
+## Features
+
+- Add, edit, or delete entries. Pin frequently used entries and filter by favorites or changes.
+- Inspect detected value types and use presets for supported settings, such as animation scales and screen timeouts.
+- Review recorded changes and restore original values. Export or import JSON snapshots and preview the changes before applying an import.
+- Export recorded changes as a shell script or use **Autostart** to reapply them after boot when the selected access method is available.
+
+## Build from source
+
+Use JDK 21 and Android SDK Platform 37. The Gradle wrapper runs the debug build and JVM unit tests.
+
+```sh
+git clone https://github.com/kerneldroid/SetEditPlus.git
+cd SetEditPlus
+./gradlew :app:assembleDebug :app:testDebugUnitTest
+```
+
+The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
+
+## License
+
+[MIT](LICENSE)

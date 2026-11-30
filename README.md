@@ -2,7 +2,7 @@
 
 SetEditPlus is an Android app for viewing and editing entries in the `System`, `Secure`, and `Global` settings tables. It uses Shizuku or root for access.
 
-[Download APK](https://github.com/kerneldroid/SetEditPlus/releases/latest) · [Shizuku setup guide](https://shizuku.rikka.app/guide/setup/)
+[Download APK](https://github.com/kerneldroid/SetEditPlus/releases/latest) · [User Wiki](https://github.com/kerneldroid/SetEditPlus/wiki) · [Nightzuku setup guide](https://github.com/kerneldroid/Nightzuku/wiki/Getting-Started)
 
 ## Get started
 
@@ -16,7 +16,7 @@ SetEditPlus is an Android app for viewing and editing entries in the `System`, `
 
 - Add, edit, or delete entries. Pin frequently used entries and filter by favorites or changes.
 - Inspect detected value types and use presets for supported settings, such as animation scales and screen timeouts.
-- Review recorded changes and restore original values. Export or import JSON snapshots and preview the changes before applying an import.
+- Review recorded changes and restore original values. Export or import JSON snapshots and preview the number of entries before applying an import.
 - Export recorded changes as a shell script or use **Autostart** to reapply them after boot when the selected access method is available.
 
 ## Build from source
